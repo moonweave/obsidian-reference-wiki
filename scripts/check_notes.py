@@ -9,6 +9,8 @@ import re
 import sys
 from pathlib import Path
 
+from abstract_grounding import SUMMARY_HEADINGS, sections, summary_issues
+
 LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 PLACEHOLDER = re.compile(r"\{[a-z_][a-z0-9_]*\}")
@@ -204,10 +206,24 @@ def check_library_record(path: Path, root: Path, text: str, meta: dict[str, str]
         errors.append(f"invalid source_text_storage: {relative}")
     if not substantive(section_preamble(text, "## Extraction and review trace")):
         errors.append(f"source review trace is not supplied: {relative}")
-    if meta.get("review_status") == "not-reviewed" and summary_basis != "none":
+    abstracts = [text[start:end].strip() for name, _, start, end in sections(text) if name == "Abstract"]
+    if len(abstracts) > 1 or "" in abstracts:
+        errors.append(f"empty or duplicate Abstract section: {relative}")
+    if not abstracts and "abstract captured" in meta.get("reviewed_scope", "").lower():
+        errors.append(f"reviewed_scope claims a missing abstract: {relative}")
+    active_summary = any(
+        name in SUMMARY_HEADINGS and text[start:end].strip()
+        for name, _, start, end in sections(text)
+    )
+    if meta.get("review_status") == "not-reviewed" and (summary_basis != "none" or active_summary):
         errors.append(f"not-reviewed library record must not carry a summary: {relative}")
     if meta.get("review_status") == "partial" and summary_basis == "none":
         errors.append(f"partial library record must name its summary_basis: {relative}")
+    if meta.get("review_status") == "partial" and summary_basis in {"abstract", "sections"}:
+        errors.extend(
+            f"{issue}: {relative} / {heading}"
+            for heading, issue in summary_issues(text, check_quotes=summary_basis == "abstract")
+        )
     return errors
 
 
@@ -619,12 +635,13 @@ def check(
         for path in references
     }
     for path in notes:
-        if not any(in_domain(path, folder) for folder in ("Claims", "Evidence & Methods", "Theories", "Theories & Background", "Limitations", "Themes", "Questions")):
-            continue
-        promoted += 1
         text = path.read_text(encoding="utf-8")
         meta = frontmatter(text)
         prefix = next((prefix for prefix in CURRENT_PROMOTED_TYPES if path.stem.startswith(prefix)), None)
+        in_promoted_folder = any(in_domain(path, folder) for folder in ("Claims", "Evidence & Methods", "Theories", "Theories & Background", "Limitations", "Themes", "Questions"))
+        if not (in_promoted_folder or prefix or meta.get("type") in CURRENT_PROMOTED_TYPES.values()):
+            continue
+        promoted += 1
         if current_schema:
             if prefix is None or meta.get("type") != CURRENT_PROMOTED_TYPES[prefix]:
                 errors.append(f"invalid promoted note type: {path.relative_to(root)}")

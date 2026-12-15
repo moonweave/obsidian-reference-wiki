@@ -47,6 +47,57 @@ class ReferenceContract(unittest.TestCase):
                 self.claim(target, "PDF p. 1")
                 self.assertTrue(any("non-reviewed source" in e for e in self.errors()))
 
+    def test_claim_promotion_checks_do_not_depend_on_folder(self):
+        for mode in ("current", "compat"):
+            with patch.dict(os.environ, {"REFERENCE_SCHEMA_MODE": mode}):
+                for status in ("partial", "not-reviewed", "reviewed"):
+                    self.source(status=status)
+                    for folder in ("", "20 Claims", "Notes/nested"):
+                        with self.subTest(mode=mode, status=status, folder=folder):
+                            claim = self.claim("10 Sources/Paper — Anchor Review", "PDF p. 1")
+                            destination = self.root / folder / claim.name
+                            destination.parent.mkdir(parents=True, exist_ok=True)
+                            if destination != claim:
+                                claim.rename(destination)
+                            try:
+                                result = check(self.root, expected_sources=1)
+                                self.assertEqual(result["promoted_notes"], 1)
+                                if status == "reviewed":
+                                    self.assertEqual(result["errors"], [])
+                                else:
+                                    self.assertTrue(any("non-reviewed source" in e for e in result["errors"]))
+                            finally:
+                                destination.unlink()
+
+    def test_root_promoted_identity_cannot_hide_behind_filename_or_type(self):
+        self.source(status="partial")
+        for filename, note_type in (("Custom claim", "reference-claim"),
+                                    ("Claim — Typed incorrectly", "unrelated")):
+            with self.subTest(filename=filename):
+                path = self.write(filename, f"---\ntype: {note_type}\n"
+                                  "grounding_status: source-grounded\n---\n## Evidence\n"
+                                  "- Paper: [[10 Sources/Paper — Anchor Review]]\nPDF p. 1\n")
+                result = check(self.root, expected_sources=1)
+                self.assertEqual(result["promoted_notes"], 1)
+                self.assertTrue(any("invalid promoted note type" in e for e in result["errors"]))
+                self.assertTrue(any("non-reviewed source" in e for e in result["errors"]))
+                path.unlink()
+
+    def test_root_ordinary_notes_and_open_questions_keep_their_boundaries(self):
+        self.source(status="partial")
+        self.write("Reading notes", "## Reading candidate\n[[10 Sources/Paper — Anchor Review]]\n")
+        self.assertEqual(check(self.root, expected_sources=1)["promoted_notes"], 0)
+        self.assertEqual(self.errors(), [])
+        question = self.write("Question — Root", "---\ntype: reference-question\n"
+                              "question_status: open\n---\nWhat should we test?\n"
+                              "- Reference to review: [[10 Sources/Paper — Anchor Review]]\n")
+        result = check(self.root, expected_sources=1)
+        self.assertEqual(result["promoted_notes"], 1)
+        self.assertEqual(result["errors"], [])
+        question.write_text(question.read_text().replace("question_status: open", "question_status: answered")
+                            + "\n## Answer\n[reported] A result. PDF p. 1\n")
+        self.assertTrue(any("non-reviewed source" in e for e in self.errors()))
+
     def test_reviewed_path_and_alias_require_anchor(self):
         source = self.source()
         source.write_text(source.read_text().replace("type: reference-record", "type: reference-record\naliases: [Pilot]"))

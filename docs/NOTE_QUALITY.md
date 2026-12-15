@@ -301,6 +301,20 @@ as the locator; do not invent PDF pages. Missing methods or limitations stay
 `not supplied in abstract`; do not fill required-looking headings from domain
 knowledge. Missing information is not an author-stated scientific limitation.
 
+The library checker enforces attribution and literal-quote matching in the
+existing Korean generated-summary sections. Historical H2 sections with H3
+archived headings are excluded. A not-reviewed record cannot hide an active
+summary behind `summary_basis: none`. This is a structural gate: a real quote
+can still accompany an unsupported paraphrase, so source comparison remains
+required before writing or citing a factual statement.
+
+When repairing old generated prose without sufficient evidence for a new
+summary, retain the original under a clearly marked Historical section and
+use `- [synthesis] 검증된 요약 없음. Abstract와 검토 기록을 확인할 것.` in the
+current section. This records pending verification, not a claim that the
+abstract lacks the information. Do not invent a replacement or discard reader
+annotations, original abstracts, or old links to make the checker pass.
+
 Separate possible research connections under the existing relation section,
 label them `AI interpretation (unverified)`, and keep them out of the source
 results and promoted evidence. An integrated device's separate capabilities do
@@ -330,3 +344,11 @@ A partial record is an explicitly scoped discovery/drafting aid, not promoted
 factual evidence. It cannot establish unread methods, full-text results or
 quantitative comparisons. Factual answers and answered Questions/promoted facts
 still follow the existing reviewed-source gate.
+
+## Refresh quality
+
+Use the [capture and refresh checks](workflows/on-demand-review.md#repeatable-capture-and-refresh)
+for new records and updates. A short note with one supported result and a
+precise unread scope is complete for that scope. Omit unsupported categories.
+Verify each number against its sample, conditions, units and source locator.
+Keep measured observations, simulations and proposed connections separate.

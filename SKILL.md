@@ -12,6 +12,10 @@ standalone compatibility package; see [installation](docs/INSTALLATION.md) and
 
 Onboard into a complete external-knowledge architecture, never a shallow starter. Design mode reads only user-authorized paths. Apply requires exact Vault path and Blueprint approval; it never changes `.obsidian`, installs plugins, copies PDFs/Zotero files, or moves existing notes. A full parsed/OCR text file is a derived reading input, not a replacement for the canonical source or a knowledge note.
 
+## Reader-managed libraries
+
+When the profile sets `reader_schema: 2`, follow [the reader contract](docs/NOTE_QUALITY.md#reader-schema-2) for every create or update. Check identity and the original passage before changing evidence. Leave personal text, reading status and the annotation owner's blocks intact. Run the host layout and search checks. A lookup alone never starts a rewrite.
+
 ## Choose the current task
 
 Read [the local contract](docs/CONTRACT.md) before acting, then the applicable

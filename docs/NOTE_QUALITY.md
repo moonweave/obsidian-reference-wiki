@@ -352,3 +352,30 @@ for new records and updates. A short note with one supported result and a
 precise unread scope is complete for that scope. Omit unsupported categories.
 Verify each number against its sample, conditions, units and source locator.
 Keep measured observations, simulations and proposed connections separate.
+
+## Reader schema 2
+
+Use only when the Reference Profile declares `reader_schema: 2`. Keep
+`scripts/reference_schema.py` byte-identical to the host's
+`scripts/core/reference_schema.py`. BASES defines permitted pairs. A capture
+has no summary. Partial review names abstract, sections or supplied-excerpt.
+Reviewed papers use sections, a page-anchored Evidence ledger and limitations.
+A checked PDF alone never implies an available searchable text manifest.
+
+Write the answer and its boundary first. Keep only supported headings from
+HEADINGS. Accept aliases on input and preserve existing heading links. Do not
+manufacture sections to fill a template. For abstract-only summaries include
+a literal Abstract quote for each claim. Preserve the source language and
+page numbers. Put history at the end. The reader callout is generated.
+
+Keep personal status and sections named 개인 메모, 내 메모, Personal notes,
+or 우리 원고에서 verbatim. Only the Zotero importer owns Zotero Evidence and
+Zotero Comments. Use subject links for navigation. Do not promote sync tags
+or highlight colors to concepts. Preserve aliases and alternate records.
+
+In the research-wiki checkout, run
+`uv run python -m scripts.core.reference_guard --refresh wiki/research/<citation_key>.md`
+on the authorized note, then the library checker and host lint. After the
+normal index build, run `uv run python -m scripts.core.reference_guard`.
+Report missing search coverage independently of human acceptance. A profile
+without this opt-in retains its existing layout.

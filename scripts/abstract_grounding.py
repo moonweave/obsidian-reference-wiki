@@ -2,7 +2,9 @@
 import re
 
 
-SUMMARY_HEADINGS = ("핵심 메커니즘", "주요 기여", "방법론", "장점·한계", "내 연구와의 연결")
+from reference_schema import ALIASES, HEADINGS, blocks
+
+SUMMARY_HEADINGS = tuple(HEADINGS)
 PENDING_SUMMARY = "- [synthesis] 검증된 요약 없음. Abstract와 검토 기록을 확인할 것."
 UNSUPPLIED_SUMMARY = "- [synthesis] 초록에 제공되지 않음."
 PENDING_CONNECTION = "- [synthesis] AI interpretation (unverified): 검증된 연구 연결 제안 없음."
@@ -10,23 +12,8 @@ QUOTE = re.compile(r'^- \[synthesis\] .+ \| Abstract quote: "(.+)"$', re.DOTALL)
 
 
 def sections(text):
-    """Return real H2 sections with original offsets, excluding fenced examples."""
-    masked = []
-    fence = None
-    for line in text.splitlines(keepends=True):
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line.rstrip("\n"))
-        if fence:
-            if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
-                fence = None
-            masked.append(re.sub(r"[^\n]", " ", line))
-        elif marker:
-            fence = marker[1]
-            masked.append(re.sub(r"[^\n]", " ", line))
-        else:
-            masked.append(line)
-    heads = list(re.finditer(r"^## ([^\n]+)\n?", "".join(masked), re.MULTILINE))
-    for head, end in zip(heads, [h.start() for h in heads[1:]] + [len(text)]):
-        yield head[1].strip(), head.start(), head.end(), end
+    for name, head, start, end in blocks(text):
+        yield ALIASES.get(name, name), head, start, end
 
 
 def summary_units(content):

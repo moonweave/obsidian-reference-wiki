@@ -85,3 +85,14 @@ Do not repeat a full review merely because another agent opens the same note.
    on a copy when changing a producer. A second import of identical input
    should leave source notes unchanged. A literal quote match still needs a
    human or agent check of what the passage supports.
+
+## Reuse an existing decision
+
+For reader_schema 2 follow [the reader contract](../NOTE_QUALITY.md#reader-schema-2).
+Look for an existing question, method or claim before writing. Verify numbers
+against the original page, figure or table. Keep a comparison only if it adds
+conditions, a reproducible calculation, an unresolved conflict or a reason to
+reject a hypothesis. Include units, inputs, assumptions and a return link.
+When the original passage answers a one-off question, return its locator and
+avoid copying a second summary. Distinguish calculated values from reported
+measurements. Keep personal comments out of evidence extraction.

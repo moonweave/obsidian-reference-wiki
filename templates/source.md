@@ -3,6 +3,7 @@ type: reference-record
 canonical_location: {canonical_location}
 reference_kind: {reference_kind}
 review_status: {review_status}
+summary_basis: sections
 source_text_basis: {source_text_basis}
 source_text_status: {source_text_status}
 source_text_storage: {source_text_storage}

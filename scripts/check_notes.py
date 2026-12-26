@@ -24,7 +24,9 @@ VALID_PAGE_MAPS = {"pdf-page-comments", "section-only", "not provided"}
 VALID_REFERENCE_KINDS = {"paper", "report", "web-page", "standard", "dataset", "other"}
 VALID_REVIEW_STATUSES = {"not-reviewed", "partial", "reviewed"}
 # A library summary that covers the full text must be a reviewed dossier instead.
-VALID_SUMMARY_BASES = {"none", "abstract", "supplied-excerpt", "sections"}
+from reference_schema import BASES, enabled, problems, reader_body
+
+VALID_SUMMARY_BASES = set().union(*BASES.values())
 SOURCE_TEXT_HASH = re.compile(r"^sha256:[0-9a-f]{64}$")
 SOURCE_TEXT_MANIFEST_TYPE = "source-text-manifest"
 REFERENCE_PROFILE_TYPE = "reference-profile"
@@ -470,6 +472,14 @@ def check(
         meta = frontmatter(text)
         status = review_status(meta)
         if path in library:
+            if enabled(root):
+                body = text.partition("\n---\n")[2]
+                errors.extend(f"{path.relative_to(root)}: {issue}" for issue in problems(meta, body))
+                try:
+                    if reader_body(meta, body) != body:
+                        errors.append(f"refresh reader layout: {path.relative_to(root)}")
+                except ValueError as exc:
+                    errors.append(f"{path.relative_to(root)}: {exc}")
             # Library records keep the host Vault's legacy `status` field, so read only review_status.
             status = meta.get("review_status", "")
             if status not in VALID_REVIEW_STATUSES:
